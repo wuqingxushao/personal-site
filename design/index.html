@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>你的名字 · 个人站</title>
+    <meta name="description" content="构建工具 · 记录思考 · 发布作品" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=IBM+Plex+Sans+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-weather="rain">
+    <div class="weather-stage" aria-hidden="true">
+      <div class="weather-layer is-active" data-weather="rain"></div>
+      <div class="weather-layer" data-weather="snow"></div>
+      <div class="weather-layer" data-weather="clear"></div>
+      <div class="weather-layer" data-weather="fog"></div>
+      <div class="weather-scrim"></div>
+      <canvas id="weather-canvas"></canvas>
+    </div>
+
+    <div class="page">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand-mark" href="index.html" aria-label="首页">
+            <span class="brand-bar"></span>
+            <span class="brand-bar"></span>
+            <span class="brand-slash">/</span>
+          </a>
+          <nav class="nav-center" aria-label="主导航">
+            <ul class="nav-links">
+              <li><a class="is-active" href="index.html">首页</a></li>
+              <li><a href="blog.html">日志</a></li>
+              <li><a href="works.html">作品</a></li>
+              <li><a href="about.html">关于</a></li>
+            </ul>
+          </nav>
+          <div class="header-actions">
+            <span class="weather-badge" id="weather-label" title="根据当地天气自动切换背景">—</span>
+            <button type="button" class="icon-btn" aria-label="菜单" disabled>
+              <span></span><span></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="landing">
+        <section class="hero">
+          <div class="container">
+            <h1 class="hero-title">你的名字</h1>
+            <p class="hero-sub">构建工具 · 记录思考 · 发布作品</p>
+            <a class="btn-explore" href="works.html">
+              探索更多
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </section>
+
+        <section class="feature-glass" aria-label="站点导览">
+          <div class="container">
+            <div class="glass-panel">
+              <article class="feature-cell">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" stroke="currentColor" stroke-width="1.2" />
+                    <path d="M12 4v16M4 8l8 4 8-4" stroke="currentColor" stroke-width="1.2" />
+                  </svg>
+                </div>
+                <h2>构建工具</h2>
+                <p>实验性小工具与开源项目，记录在实验室。</p>
+                <a href="works.html">查看作品 →</a>
+              </article>
+              <article class="feature-cell">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6 4h12v16H6z" stroke="currentColor" stroke-width="1.2" />
+                    <path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.2" />
+                  </svg>
+                </div>
+                <h2>记录思考</h2>
+                <p>长文、笔记与技术复盘，沉淀在日志里。</p>
+                <a href="blog.html">阅读日志 →</a>
+              </article>
+              <article class="feature-cell">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 12L20 4l-3 16-6-6-7-10z" stroke="currentColor" stroke-width="1.2" />
+                  </svg>
+                </div>
+                <h2>发布作品</h2>
+                <p>案例研究、设计与代码的交叉点。</p>
+                <a href="works.html">进入作品 →</a>
+              </article>
+            </div>
+            <p class="weather-hint">
+              背景随当地天气切换（雨 / 雪 / 晴 / 雾）。也可手动预览：
+              <span class="weather-tabs" role="group" aria-label="手动切换天气背景">
+                <button type="button" class="weather-tab is-active" data-weather="rain">雨</button>
+                <button type="button" class="weather-tab" data-weather="snow">雪</button>
+                <button type="button" class="weather-tab" data-weather="clear">晴</button>
+                <button type="button" class="weather-tab" data-weather="fog">雾</button>
+              </span>
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container">
+          <span>© 2026 你的名字</span>
+          <a href="mailto:hello@example.com">hello@example.com</a>
+        </div>
+      </footer>
+    </div>
+
+    <script src="js/weather.js"></script>
+  </body>
+</html>

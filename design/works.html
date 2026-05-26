@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>作品 · 你的名字</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&family=IBM+Plex+Sans+SC:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body class="subpage" data-weather="rain">
+    <div class="weather-stage" aria-hidden="true">
+      <div class="weather-layer is-active" data-weather="rain"></div>
+      <div class="weather-layer" data-weather="snow"></div>
+      <div class="weather-layer" data-weather="clear"></div>
+      <div class="weather-layer" data-weather="fog"></div>
+      <div class="weather-scrim"></div>
+      <canvas id="weather-canvas"></canvas>
+    </div>
+    <div class="page">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand-mark" href="index.html"><span class="brand-bar"></span><span class="brand-bar"></span><span class="brand-slash">/</span></a>
+          <nav class="nav-center" aria-label="主导航">
+            <ul class="nav-links">
+              <li><a href="index.html">首页</a></li>
+              <li><a href="blog.html">日志</a></li>
+              <li><a class="is-active" href="works.html">作品</a></li>
+              <li><a href="about.html">关于</a></li>
+            </ul>
+          </nav>
+          <div class="header-actions"><span class="weather-badge" id="weather-label">—</span></div>
+        </div>
+      </header>
+      <main class="content-sections">
+        <div class="container section">
+          <div class="section-head"><h1>作品</h1><a href="index.html">← 首页</a></div>
+          <p style="color: var(--muted)">占位列表，后续接 Vue + API。</p>
+        </div>
+      </main>
+    </div>
+    <script src="js/weather.js"></script>
+  </body>
+</html>

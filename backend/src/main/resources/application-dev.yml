@@ -1,0 +1,18 @@
+# 本地开发：使用 application.yml 中的 MySQL（localhost:3306/personal_site）
+# 先确保 MySQL 已启动，例如：docker compose up -d
+# 启动：SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
+
+app:
+  cors:
+    allowed-origin-patterns:
+      - http://localhost:*
+      - http://127.0.0.1:*
+      - http://192.168.*:*
+      - http://10.*.*:*
+  auth:
+    registration-enabled: true
+  weather:
+    default-location:
+      enabled: true
+      lat: 35.40745
+      lon: 116.435644

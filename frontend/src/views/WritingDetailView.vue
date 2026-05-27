@@ -1,26 +1,43 @@
 <script setup>
-import { computed, onMounted } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
-import { posts } from "@/data/mock";
+import { fetchPost, fetchPosts, recordPostView } from "@/api/public";
 
 const route = useRoute();
 
-const post = computed(() => posts.find((p) => p.slug === route.params.slug));
+const post = ref(null);
+const related = ref([]);
+const loadError = ref("");
 
-const related = computed(() => {
-  if (!post.value) return [];
-  return posts
-    .filter((p) => p.slug !== post.value.slug && p.tags.some((t) => post.value.tags.includes(t)))
-    .slice(0, 3);
-});
-
-onMounted(() => {
-  if (post.value) post.value.viewCount += 1;
-});
+async function loadPost() {
+  loadError.value = "";
+  post.value = null;
+  try {
+    const slug = route.params.slug;
+    const [detailRes, listRes] = await Promise.all([
+      fetchPost(slug),
+      fetchPosts(),
+    ]);
+    post.value = detailRes.data;
+    const list = listRes.data ?? [];
+    related.value = list
+      .filter(
+        (p) =>
+          p.slug !== slug &&
+          (p.tags ?? []).some((t) => (post.value.tags ?? []).includes(t))
+      )
+      .slice(0, 3);
+    recordPostView(slug).catch(() => {});
+  } catch (e) {
+    loadError.value = e?.message ?? "加载失败";
+  }
+}
 
 function copyLink() {
   navigator.clipboard?.writeText(window.location.href);
 }
+
+watch(() => route.params.slug, loadPost, { immediate: true });
 </script>
 
 <template>
@@ -33,14 +50,15 @@ function copyLink() {
         {{ post.viewCount }} 次浏览
       </p>
       <article class="prose">
-        <p>{{ post.excerpt }}</p>
-        <p>
-          正文占位：后续由 Markdown 渲染或 API 接入。此处为前端 MVP 演示排版——行高、宽度与代码块样式将随内容源一并完善。
-        </p>
-        <h2>小节示例</h2>
-        <p>玻璃拟态暗色阅读体验，衬线标题与无衬线正文组合。</p>
-        <pre><code>const weather = useWeatherStore()
-weather.init()</code></pre>
+        <div
+          v-if="post.contentHtml"
+          class="prose-html"
+          v-html="post.contentHtml"
+        />
+        <template v-else>
+          <p>{{ post.excerpt }}</p>
+          <pre v-if="post.contentMd"><code>{{ post.contentMd }}</code></pre>
+        </template>
       </article>
       <div class="article-actions">
         <button type="button" class="btn-explore btn-explore--sm" @click="copyLink">
@@ -49,7 +67,12 @@ weather.init()</code></pre>
       </div>
       <section v-if="related.length" class="related">
         <h2>相关文章</h2>
-        <RouterLink v-for="r in related" :key="r.slug" :to="`/writing/${r.slug}`" class="article-row">
+        <RouterLink
+          v-for="r in related"
+          :key="r.slug"
+          :to="`/writing/${r.slug}`"
+          class="article-row"
+        >
           <div>
             <h3>{{ r.title }}</h3>
             <p class="list-meta">{{ r.date }}</p>
@@ -58,8 +81,11 @@ weather.init()</code></pre>
       </section>
     </div>
   </div>
-  <div v-else class="page-inner container">
-    <p>文章不存在</p>
+  <div v-else-if="loadError" class="page-inner container">
+    <p>{{ loadError }}</p>
     <RouterLink to="/writing">返回日志</RouterLink>
+  </div>
+  <div v-else class="page-inner container">
+    <p>加载中…</p>
   </div>
 </template>

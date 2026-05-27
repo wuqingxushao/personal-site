@@ -1,17 +1,30 @@
 <script setup>
+import { computed, onMounted } from "vue";
 import { storeToRefs } from "pinia";
-import { useWeatherStore } from "@/stores/weather";
+import { useSiteContentStore } from "@/stores/siteContent";
+import HeaderMenu from "@/components/HeaderMenu.vue";
 
-const weather = useWeatherStore();
-const { badgeText } = storeToRefs(weather);
+const siteStore = useSiteContentStore();
+const { navModules } = storeToRefs(siteStore);
 
-const nav = [
-  { to: "/", label: "首页", name: "home" },
-  { to: "/writing", label: "日志", name: "writing" },
-  { to: "/work", label: "作品", name: "work" },
-  { to: "/lab", label: "实验室", name: "lab" },
-  { to: "/contact", label: "联系", name: "contact" },
-];
+const nav = computed(() =>
+  navModules.value.map((m) => ({
+    to: m.path,
+    label: m.label,
+    name: m.routeName,
+  }))
+);
+
+onMounted(() => {
+  siteStore.loadSite().catch(() => {});
+});
+
+function isNavActive(route, item) {
+  if (route.name === item.name) return true;
+  if (item.name === "work" && route.name === "work-detail") return true;
+  if (item.name === "writing" && route.name === "writing-detail") return true;
+  return false;
+}
 </script>
 
 <template>
@@ -25,20 +38,14 @@ const nav = [
       <nav class="nav-center" aria-label="主导航">
         <ul class="nav-links">
           <li v-for="item in nav" :key="item.to">
-            <RouterLink
-              :to="item.to"
-              :class="{ 'is-active': $route.name === item.name || ($route.name === 'work-detail' && item.name === 'work') || ($route.name === 'writing-detail' && item.name === 'writing') }"
-            >
+            <RouterLink :to="item.to" :class="{ 'is-active': isNavActive($route, item) }">
               {{ item.label }}
             </RouterLink>
           </li>
         </ul>
       </nav>
       <div class="header-actions">
-        <span class="weather-badge" :title="badgeText">{{ badgeText }}</span>
-        <button type="button" class="icon-btn" aria-label="菜单" disabled>
-          <span /><span />
-        </button>
+        <HeaderMenu variant="site" />
       </div>
     </div>
   </header>

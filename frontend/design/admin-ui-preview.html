@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理后台 UI 设计稿 · 个人站</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=IBM+Plex+Sans+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0c10;
+        --text: #e5e1da;
+        --muted: #8e9196;
+        --glass: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --font-sans: "IBM Plex Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --font-serif: "Noto Serif SC", "Source Han Serif SC", serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* 模拟主站天气背景 */
+      .weather-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .weather-layer {
+        position: absolute;
+        inset: -2%;
+        background:
+          linear-gradient(135deg, rgba(74, 93, 117, 0.35), rgba(10, 12, 16, 0.9)),
+          url("/assets/backgrounds/bg-clear.webp") center / cover no-repeat;
+        opacity: 0.85;
+      }
+
+      .weather-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          105deg,
+          rgba(10, 12, 16, 0.55) 0%,
+          rgba(10, 12, 16, 0.2) 42%,
+          rgba(10, 12, 16, 0.05) 70%,
+          transparent 100%
+        );
+      }
+
+      .design-chrome {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: rgba(10, 12, 16, 0.92);
+        border-bottom: 1px solid var(--glass-border);
+        backdrop-filter: blur(12px);
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .design-chrome strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .design-tabs {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .design-tabs button {
+        appearance: none;
+        border: 1px solid var(--glass-border);
+        background: var(--glass);
+        color: var(--muted);
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.72rem;
+        transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+      }
+
+      .design-tabs button.is-active {
+        color: var(--text);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        padding-top: 3.25rem;
+      }
+
+      .container {
+        width: min(1140px, calc(100% - 2.5rem));
+        margin-inline: auto;
+      }
+
+      .site-header {
+        position: fixed;
+        top: 3.25rem;
+        left: 0;
+        right: 0;
+        z-index: 20;
+      }
+
+      .header-inner {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        min-height: 4.25rem;
+        gap: 1rem;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .brand-bar {
+        display: block;
+        width: 2px;
+        height: 1.1rem;
+        background: var(--text);
+        opacity: 0.85;
+      }
+
+      .brand-slash {
+        opacity: 0.6;
+      }
+
+      .nav-center {
+        justify-self: center;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 1.35rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.88rem;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        position: relative;
+        padding-bottom: 0.35rem;
+      }
+
+      .nav-links a.is-active {
+        color: var(--text);
+      }
+
+      .nav-links a.is-active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: var(--text);
+        opacity: 0.5;
+      }
+
+      .header-actions {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .header-login {
+        font-size: 0.72rem;
+        color: var(--text);
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        background: var(--glass);
+        backdrop-filter: blur(10px);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .header-login--ghost {
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .weather-badge {
+        font-size: 0.72rem;
+        color: var(--muted);
+        padding: 0.35rem 0.65rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        background: var(--glass);
+      }
+
+      .main {
+        padding-top: 4.25rem;
+        padding-bottom: 3rem;
+      }
+
+      .page-inner {
+        padding: 1.5rem 0 2rem;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .page-head h1 {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-size: clamp(1.75rem, 4vw, 2.25rem);
+        font-weight: 500;
+      }
+
+      .glass {
+        border: 1px solid var(--glass-border);
+        border-radius: 1rem;
+        background: var(--glass);
+        backdrop-filter: blur(14px);
+        overflow: hidden;
+      }
+
+      .glass--pad {
+        padding: 1.25rem 1.5rem;
+      }
+
+      .lead {
+        margin: 0 0 1rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.55rem 1rem;
+        border-radius: 0.65rem;
+        font-size: 0.85rem;
+        color: var(--text);
+        background: rgba(74, 93, 117, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        text-decoration: none;
+        cursor: default;
+      }
+
+      .btn--primary {
+        background: rgba(74, 93, 117, 0.55);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+
+      .btn--danger {
+        background: rgba(127, 29, 29, 0.25);
+        border-color: rgba(248, 113, 113, 0.3);
+        color: #fecaca;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        padding: 0.85rem 1.15rem;
+        text-align: left;
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 0.78rem;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        border: 1px solid var(--glass-border);
+      }
+
+      .badge--ok {
+        color: #9fd4a8;
+        border-color: rgba(159, 212, 168, 0.35);
+      }
+
+      .badge--muted {
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+      }
+
+      .alert {
+        padding: 0.75rem 1rem;
+        border-radius: 0.65rem;
+        font-size: 0.88rem;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(159, 212, 168, 0.35);
+        background: rgba(6, 78, 59, 0.28);
+        color: #9fd4a8;
+      }
+
+      .form {
+        display: grid;
+        gap: 1.15rem;
+        max-width: 720px;
+        padding: 1.25rem 1.5rem;
+      }
+
+      .form label {
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .form input,
+      .form textarea {
+        width: 100%;
+        border: 1px solid var(--glass-border);
+        border-radius: 0.5rem;
+        background: rgba(0, 0, 0, 0.35);
+        color: var(--text);
+        padding: 0.65rem 0.85rem;
+        font: inherit;
+      }
+
+      .form textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .form-row label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--text);
+      }
+
+      .screen {
+        display: none;
+      }
+
+      .screen.is-visible {
+        display: block;
+        animation: fadeIn 0.35s var(--ease);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .token-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin-top: 2rem;
+      }
+
+      .token {
+        padding: 0.75rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 0.65rem;
+        font-size: 0.72rem;
+      }
+
+      .token-swatch {
+        height: 2rem;
+        border-radius: 0.35rem;
+        margin-bottom: 0.5rem;
+        border: 1px solid var(--glass-border);
+      }
+
+      @media (max-width: 640px) {
+        .nav-center {
+          display: block;
+          justify-self: stretch;
+          grid-column: 1 / -1;
+          order: 3;
+          overflow-x: auto;
+        }
+
+        .header-inner {
+          grid-template-columns: 1fr auto;
+          row-gap: 0.5rem;
+        }
+
+        .col-slug {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="weather-stage" aria-hidden="true">
+      <div class="weather-layer"></div>
+      <div class="weather-scrim"></div>
+    </div>
+
+    <div class="design-chrome">
+      <span><strong>管理后台 UI 设计稿</strong> · 与主站同套 token，非最终实现</span>
+      <div class="design-tabs" role="tablist">
+        <button type="button" class="is-active" data-screen="dashboard">概览</button>
+        <button type="button" data-screen="posts">文章列表</button>
+        <button type="button" data-screen="edit">编辑文章</button>
+        <button type="button" data-screen="tokens">设计 token</button>
+      </div>
+    </div>
+
+    <div class="shell">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand-mark" href="#" aria-label="管理概览">
+            <span class="brand-bar"></span>
+            <span class="brand-bar"></span>
+            <span class="brand-slash">/</span>
+          </a>
+          <nav class="nav-center" aria-label="管理导航">
+            <ul class="nav-links">
+              <li><a href="#" class="is-active" data-nav="dashboard">概览</a></li>
+              <li><a href="#" data-nav="posts">文章</a></li>
+              <li><a href="#">项目</a></li>
+              <li><a href="#">关于</a></li>
+              <li><a href="#">留言</a></li>
+              <li><a href="#">媒体</a></li>
+            </ul>
+          </nav>
+          <div class="header-actions">
+            <span class="weather-badge">晴 · 18°C</span>
+            <a class="header-login" href="#">站点 ↗</a>
+            <button type="button" class="header-login header-login--ghost">退出</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="container page-inner">
+          <!-- 概览 -->
+          <section id="screen-dashboard" class="screen is-visible">
+            <div class="page-head">
+              <h1>概览</h1>
+            </div>
+            <div class="glass glass--pad">
+              <p class="lead">
+                管理站点内容、收件箱与媒体资源。访客端通过公开 API 读取已发布内容。
+              </p>
+              <div class="btn-row">
+                <span class="btn btn--primary">管理文章</span>
+                <span class="btn">管理项目</span>
+                <span class="btn">查看留言</span>
+                <span class="btn">媒体库</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 文章列表 -->
+          <section id="screen-posts" class="screen">
+            <div class="page-head">
+              <h1>文章</h1>
+              <span class="btn btn--primary">新建</span>
+            </div>
+            <div class="glass">
+              <table>
+                <thead>
+                  <tr>
+                    <th>标题</th>
+                    <th class="col-slug">Slug</th>
+                    <th>状态</th>
+                    <th>浏览</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>天气 UI 不是天气预报</td>
+                    <td class="col-slug">weather-ui-not-forecast</td>
+                    <td><span class="badge badge--ok">已发布</span></td>
+                    <td>1.2k</td>
+                    <td>
+                      <div class="actions">
+                        <span class="btn">编辑</span>
+                        <span class="btn btn--danger">删除</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>配色纪律</td>
+                    <td class="col-slug">palette-discipline</td>
+                    <td><span class="badge badge--muted">草稿</span></td>
+                    <td>—</td>
+                    <td>
+                      <div class="actions">
+                        <span class="btn">编辑</span>
+                        <span class="btn btn--danger">删除</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 编辑文章 -->
+          <section id="screen-edit" class="screen">
+            <div class="page-head">
+              <h1>编辑文章</h1>
+              <span class="btn">← 返回列表</span>
+            </div>
+            <p class="alert">已保存</p>
+            <form class="glass form" onsubmit="return false">
+              <label>Slug <input type="text" value="weather-ui-not-forecast" /></label>
+              <label>标题 <input type="text" value="天气 UI 不是天气预报" /></label>
+              <label>摘要 <textarea rows="2">界面随真实天气变化，但不承担预报职能。</textarea></label>
+              <label>Markdown <textarea rows="4">## 动机…</textarea></label>
+              <div class="form-row">
+                <label><input type="checkbox" checked /> 精选</label>
+                <label><input type="checkbox" checked /> 发布</label>
+              </div>
+              <div class="btn-row">
+                <span class="btn btn--primary">保存</span>
+              </div>
+            </form>
+          </section>
+
+          <!-- Token 参考 -->
+          <section id="screen-tokens" class="screen">
+            <div class="page-head">
+              <h1>Design Tokens</h1>
+            </div>
+            <div class="token-grid">
+              <div class="token">
+                <div class="token-swatch" style="background: #0a0c10"></div>
+                --bg
+              </div>
+              <div class="token">
+                <div class="token-swatch" style="background: #e5e1da"></div>
+                --text
+              </div>
+              <div class="token">
+                <div class="token-swatch" style="background: #8e9196"></div>
+                --muted
+              </div>
+              <div class="token">
+                <div class="token-swatch" style="background: var(--glass)"></div>
+                --glass
+              </div>
+              <div class="token">
+                <div class="token-swatch" style="background: rgba(74, 93, 117, 0.55)"></div>
+                按钮 accent
+              </div>
+              <div class="token">
+                <div class="token-swatch" style="background: rgba(159, 212, 168, 0.35)"></div>
+                已发布 badge
+              </div>
+            </div>
+            <p class="lead" style="margin-top: 1.5rem">
+              字体：标题 Noto Serif SC · 界面 IBM Plex Sans SC（与 index.html 一致）
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const tabs = document.querySelectorAll(".design-tabs button");
+      const screens = document.querySelectorAll(".screen");
+      const navLinks = document.querySelectorAll(".nav-links a[data-nav]");
+
+      function show(id) {
+        screens.forEach((s) => s.classList.toggle("is-visible", s.id === `screen-${id}`));
+        tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.screen === id));
+        navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.nav === id));
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => show(btn.dataset.screen));
+      });
+      navLinks.forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          show(a.dataset.nav);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,22 +1,24 @@
 <script setup>
-import { ref, computed } from "vue";
-import { projects } from "@/data/mock";
+import { ref, computed, onMounted } from "vue";
+import { fetchProjects } from "@/api/public";
 
 const query = ref("");
 const activeTag = ref("");
+const projects = ref([]);
+const loadError = ref("");
 
-const workProjects = computed(() => projects.filter((p) => p.type === "work"));
+const workProjects = computed(() => projects.value.filter((p) => p.type === "work"));
 
 const allTags = computed(() => {
   const set = new Set();
-  workProjects.value.forEach((p) => p.tags.forEach((t) => set.add(t)));
+  workProjects.value.forEach((p) => (p.tags ?? []).forEach((t) => set.add(t)));
   return [...set];
 });
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
   return workProjects.value.filter((p) => {
-    const matchTag = !activeTag.value || p.tags.includes(activeTag.value);
+    const matchTag = !activeTag.value || (p.tags ?? []).includes(activeTag.value);
     const matchQ =
       !q ||
       p.title.toLowerCase().includes(q) ||
@@ -28,12 +30,22 @@ const filtered = computed(() => {
 function formatViews(n) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
+
+onMounted(async () => {
+  try {
+    const res = await fetchProjects({ type: "work" });
+    projects.value = res.data ?? [];
+  } catch (e) {
+    loadError.value = e?.message ?? "加载失败";
+  }
+});
 </script>
 
 <template>
   <div class="page-inner">
     <div class="container">
       <h1 class="page-title">作品</h1>
+      <p v-if="loadError" style="color: #fca5a5">{{ loadError }}</p>
       <div class="toolbar">
         <input
           v-model="query"
@@ -85,7 +97,7 @@ function formatViews(n) {
           </div>
         </RouterLink>
       </div>
-      <p v-if="!filtered.length" class="empty">暂无匹配项目</p>
+      <p v-if="!filtered.length && !loadError" class="empty">暂无匹配项目</p>
     </div>
   </div>
 </template>

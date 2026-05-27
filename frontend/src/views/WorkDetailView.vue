@@ -1,28 +1,47 @@
 <script setup>
-import { computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
-import { projects } from "@/data/mock";
+import { fetchProject, fetchProjects, recordProjectView } from "@/api/public";
+import { mediaUrl } from "@/utils/mediaUrl";
 
 const route = useRoute();
 
-const project = computed(() =>
-  projects.find((p) => p.slug === route.params.slug && p.type === "work")
-);
+const project = ref(null);
+const siblings = ref({ prev: null, next: null });
+const loadError = ref("");
 
-const siblings = computed(() => {
-  const list = projects.filter((p) => p.type === "work");
-  const idx = list.findIndex((p) => p.slug === route.params.slug);
-  return {
-    prev: idx > 0 ? list[idx - 1] : null,
-    next: idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null,
-  };
+const bodySections = computed(() => {
+  const body = project.value?.body;
+  if (!body || typeof body !== "object") return [];
+  return Object.entries(body).map(([title, content]) => ({
+    title,
+    content: String(content),
+  }));
 });
 
-onMounted(() => {
-  if (project.value) {
-    project.value.viewCount += 1;
+async function loadProject() {
+  loadError.value = "";
+  project.value = null;
+  try {
+    const slug = route.params.slug;
+    const [detailRes, listRes] = await Promise.all([
+      fetchProject(slug, "work"),
+      fetchProjects({ type: "work" }),
+    ]);
+    project.value = detailRes.data;
+    const list = listRes.data ?? [];
+    const idx = list.findIndex((p) => p.slug === slug);
+    siblings.value = {
+      prev: idx > 0 ? list[idx - 1] : null,
+      next: idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null,
+    };
+    recordProjectView(slug, "work").catch(() => {});
+  } catch (e) {
+    loadError.value = e?.message ?? "加载失败";
   }
-});
+}
+
+watch(() => route.params.slug, loadProject, { immediate: true });
 </script>
 
 <template>
@@ -33,14 +52,23 @@ onMounted(() => {
       <p class="detail-meta">
         {{ project.year }} · {{ project.role }} · {{ project.viewCount }} 次浏览
       </p>
-      <div class="detail-cover" />
+      <div
+        v-if="project.cover"
+        class="detail-cover"
+        :style="{ backgroundImage: `url(${mediaUrl(project.cover)})` }"
+      />
+      <div v-else class="detail-cover" />
       <article class="case-study">
-        <h2>Problem</h2>
-        <p>{{ project.summary }} — 需要一套可扩展、可维护的解决方案。</p>
-        <h2>Process</h2>
-        <p>从需求拆解、原型验证到迭代交付，保持设计与实现同步。</p>
-        <h2>Outcome</h2>
-        <p>形成可复用的模块与文档，支持后续持续演进。</p>
+        <template v-if="bodySections.length">
+          <template v-for="section in bodySections" :key="section.title">
+            <h2>{{ section.title }}</h2>
+            <p>{{ section.content }}</p>
+          </template>
+        </template>
+        <template v-else>
+          <h2>概述</h2>
+          <p>{{ project.summary }}</p>
+        </template>
       </article>
       <nav class="sibling-nav">
         <RouterLink v-if="siblings.prev" :to="`/work/${siblings.prev.slug}`">
@@ -53,8 +81,11 @@ onMounted(() => {
       </nav>
     </div>
   </div>
-  <div v-else class="page-inner container">
-    <p>项目不存在</p>
+  <div v-else-if="loadError" class="page-inner container">
+    <p>{{ loadError }}</p>
     <RouterLink to="/work">返回作品列表</RouterLink>
+  </div>
+  <div v-else class="page-inner container">
+    <p>加载中…</p>
   </div>
 </template>

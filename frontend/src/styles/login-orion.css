@@ -1,0 +1,328 @@
+/* ORION-style interactive login (scoped to .orion-login-page) */
+
+.orion-login-page {
+  --orion-text: #e8ecf2;
+  --orion-muted: #9aa3b2;
+  --orion-purple: #a78bfa;
+  --orion-blue: #7dd3fc;
+  --orion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: calc(100vh - 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  overflow: auto;
+  background: transparent;
+  color: var(--orion-text);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+}
+
+.orion-login-page * {
+  box-sizing: border-box;
+}
+
+.orion-login-page .main-canvas {
+  width: min(1180px, 100%);
+  height: min(720px, calc(100vh - 2rem));
+  min-height: 520px;
+  border-radius: clamp(24px, 4vw, 42px);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.06) 48%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(28px) saturate(1.15);
+  -webkit-backdrop-filter: blur(28px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+}
+
+.orion-login-page .main-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+.orion-login-page .universe-stage {
+  flex: 1.2;
+  position: relative;
+  padding: clamp(28px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.orion-login-page .brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  z-index: 10;
+}
+
+.orion-login-page .brand {
+  font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.orion-login-page .home-link {
+  font-size: 0.8rem;
+  color: var(--orion-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.orion-login-page .home-link:hover {
+  color: var(--orion-purple);
+}
+
+.orion-login-page .auth-aside.universe-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.orion-login-page .auth-aside-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2.5rem) 0;
+  max-width: 22rem;
+}
+
+.orion-login-page .auth-tagline {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.6;
+  color: rgba(232, 236, 242, 0.9);
+  font-family: var(--font-serif, "Noto Serif SC", serif);
+  font-weight: 500;
+}
+
+.orion-login-page .auth-hint {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--orion-muted);
+}
+
+.orion-login-page .form-stage {
+  flex: 1;
+  padding: clamp(48px, 8vw, 90px) clamp(24px, 5vw, 80px) clamp(48px, 8vw, 90px)
+    clamp(12px, 2vw, 20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.orion-login-page .form-stage h2 {
+  font-size: clamp(1.75rem, 4vw, 2.625rem);
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-family: var(--font-serif, "Noto Serif SC", serif);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+.orion-login-page .sub {
+  color: var(--orion-muted);
+  margin: 0 0 clamp(28px, 5vw, 48px);
+  font-size: 0.95rem;
+}
+
+.orion-login-page .input {
+  margin-bottom: 24px;
+}
+
+.orion-login-page .input-shell {
+  position: relative;
+}
+
+.orion-login-page .input.is-invalid .input-shell input {
+  border-color: rgba(248, 113, 113, 0.45);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(248, 113, 113, 0.2);
+}
+
+.orion-login-page .field-error {
+  margin: 0.45rem 0 0 0.25rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #fca5a5;
+}
+
+.orion-login-page .input-shell input {
+  width: 100%;
+  height: 62px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  outline: none;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  padding: 0 22px 0 56px;
+  font-size: 15px;
+  color: var(--orion-text);
+  font-family: inherit;
+  transition: 0.35s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.orion-login-page .input-shell input::placeholder {
+  color: rgba(154, 163, 178, 0.85);
+}
+
+.orion-login-page .input-shell input:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.orion-login-page .input-shell input:focus {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(167, 139, 250, 0.45);
+  box-shadow:
+    0 12px 30px rgba(124, 108, 255, 0.12),
+    0 0 0 2px rgba(124, 108, 255, 0.18);
+}
+
+.orion-login-page .input-shell .icon {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 18px;
+  height: 18px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.orion-login-page .form-error {
+  margin: -4px 0 20px;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.orion-login-page .actions {
+  margin: 0 0 28px;
+  color: var(--orion-muted);
+  font-size: 0.8125rem;
+}
+
+.orion-login-page .remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.orion-login-page .auth-footer {
+  margin: 1.75rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8125rem;
+  color: var(--orion-muted);
+  text-align: center;
+}
+
+.orion-login-page .auth-switch {
+  color: var(--orion-text);
+  text-decoration: none;
+  margin-left: 0.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  transition: border-color 0.2s, opacity 0.2s;
+}
+
+.orion-login-page .auth-switch:hover {
+  border-bottom-color: rgba(255, 255, 255, 0.65);
+  opacity: 0.92;
+}
+
+.orion-login-page .submit-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.orion-login-page .submit {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(30, 41, 59, 0.72);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.32);
+  transition: 0.3s;
+}
+
+.orion-login-page .submit:hover:not(:disabled) {
+  transform: scale(1.06);
+  background: var(--orion-purple);
+}
+
+.orion-login-page .submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.orion-login-page .submit-hint {
+  font-size: 0.8rem;
+  color: var(--orion-muted);
+}
+
+@media (max-width: 900px) {
+  .orion-login-page .main-canvas {
+    flex-direction: column;
+    height: auto;
+    min-height: unset;
+    max-height: none;
+  }
+
+  .orion-login-page .universe-stage {
+    min-height: auto;
+    flex: none;
+  }
+
+  .orion-login-page .auth-aside-body {
+    padding: 0.5rem 0 1.25rem;
+  }
+
+  .orion-login-page .form-stage {
+    padding: 1.5rem 1.75rem 2rem;
+  }
+}

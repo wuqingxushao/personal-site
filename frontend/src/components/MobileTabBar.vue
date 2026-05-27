@@ -1,11 +1,22 @@
 <script setup>
-const tabs = [
-  { to: "/", label: "首页", name: "home" },
-  { to: "/work", label: "作品", name: "work" },
-  { to: "/writing", label: "日志", name: "writing" },
-  { to: "/lab", label: "实验室", name: "lab" },
-  { to: "/contact", label: "联系", name: "contact" },
-];
+import { computed, onMounted } from "vue";
+import { storeToRefs } from "pinia";
+import { useSiteContentStore } from "@/stores/siteContent";
+
+const siteStore = useSiteContentStore();
+const { navModules } = storeToRefs(siteStore);
+
+const tabs = computed(() =>
+  navModules.value.map((m) => ({
+    to: m.path,
+    label: m.label,
+    name: m.routeName,
+  }))
+);
+
+onMounted(() => {
+  siteStore.loadSite().catch(() => {});
+});
 
 function isActive(route, item) {
   if (route.name === item.name) return true;

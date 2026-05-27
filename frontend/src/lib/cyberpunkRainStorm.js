@@ -169,11 +169,7 @@ class NaturalLightning {
 }
 
 export function createCyberpunkRainStorm(canvas, options = {}) {
-  const {
-    flashEl = null,
-    mouseLightEl = null,
-    reducedMotion = false,
-  } = options;
+  const { flashEl = null, reducedMotion = false } = options;
 
   const ctx = canvas.getContext("2d");
   const RAIN_COLORS = buildRainColors();
@@ -187,8 +183,6 @@ export function createCyberpunkRainStorm(canvas, options = {}) {
   let running = false;
   let last = 0;
 
-  let mx = 0;
-  let my = 0;
   let wind = 0;
   let windTarget = 0;
   let windTimer = 0;
@@ -211,7 +205,6 @@ export function createCyberpunkRainStorm(canvas, options = {}) {
   const REFL_COUNT = reducedMotion ? 15 : 40;
   const refls = [];
 
-  let onMouseMove = null;
 
   function getSplash(x) {
     if (splashCount < MAX_SPLASHES) {
@@ -318,8 +311,6 @@ export function createCyberpunkRainStorm(canvas, options = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cloudCanvas.width = W;
     cloudCanvas.height = H;
-    mx = W / 2;
-    my = H / 2;
     drops.forEach((d) => d.setSize(W, H));
     drawCloudsToCache();
   }
@@ -479,28 +470,12 @@ export function createCyberpunkRainStorm(canvas, options = {}) {
     lightningStrikes = [];
     last = performance.now();
 
-    if (mouseLightEl) {
-      mouseLightEl.style.left = `${mx}px`;
-      mouseLightEl.style.top = `${my}px`;
-      onMouseMove = (e) => {
-        mx = e.clientX;
-        my = e.clientY;
-        mouseLightEl.style.left = `${mx}px`;
-        mouseLightEl.style.top = `${my}px`;
-      };
-      window.addEventListener("mousemove", onMouseMove, { passive: true });
-    }
-
     raf = requestAnimationFrame(frame);
   }
 
   function stop() {
     running = false;
     cancelAnimationFrame(raf);
-    if (onMouseMove) {
-      window.removeEventListener("mousemove", onMouseMove);
-      onMouseMove = null;
-    }
     if (flashEl) {
       flashEl.classList.remove("storm-flash", "storm-flash-bright");
     }

@@ -1,36 +1,49 @@
 <script setup>
-import { ref, computed } from "vue";
-import { posts } from "@/data/mock";
+import { ref, computed, onMounted } from "vue";
+import { fetchPosts } from "@/api/public";
 
 const activeYear = ref("");
 const activeTag = ref("");
+const posts = ref([]);
+const loadError = ref("");
 
 const years = computed(() =>
-  [...new Set(posts.map((p) => p.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a))
+  [...new Set(posts.value.map((p) => p.date.slice(0, 4)))].sort((a, b) =>
+    b.localeCompare(a)
+  )
 );
 
 const tags = computed(() => {
   const set = new Set();
-  posts.forEach((p) => p.tags.forEach((t) => set.add(t)));
+  posts.value.forEach((p) => (p.tags ?? []).forEach((t) => set.add(t)));
   return [...set];
 });
 
-const featured = computed(() => posts.find((p) => p.featured));
+const featured = computed(() => posts.value.find((p) => p.featured));
 
-const filtered = computed(() => {
-  return posts
+const filtered = computed(() =>
+  posts.value
     .filter((p) => !p.featured || activeYear.value || activeTag.value)
     .filter((p) => {
       if (activeYear.value && !p.date.startsWith(activeYear.value)) return false;
-      if (activeTag.value && !p.tags.includes(activeTag.value)) return false;
+      if (activeTag.value && !(p.tags ?? []).includes(activeTag.value)) return false;
       return true;
     })
-    .sort((a, b) => b.date.localeCompare(a.date));
-});
+    .sort((a, b) => b.date.localeCompare(a.date))
+);
 
 function formatViews(n) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
+
+onMounted(async () => {
+  try {
+    const res = await fetchPosts();
+    posts.value = res.data ?? [];
+  } catch (e) {
+    loadError.value = e?.message ?? "加载失败";
+  }
+});
 </script>
 
 <template>
@@ -72,6 +85,7 @@ function formatViews(n) {
       </aside>
       <div class="writing-main">
         <h1 class="page-title">日志</h1>
+        <p v-if="loadError" style="color: #fca5a5">{{ loadError }}</p>
         <RouterLink
           v-if="featured && !activeYear && !activeTag"
           :to="`/writing/${featured.slug}`"

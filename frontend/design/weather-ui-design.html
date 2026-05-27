@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>天气设置 UI 设计稿 · 个人站</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=IBM+Plex+Sans+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0c10;
+        --text: #e5e1da;
+        --muted: #8e9196;
+        --glass: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --panel: rgba(12, 14, 20, 0.94);
+        --pill-bg: rgba(12, 14, 20, 0.55);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --font-sans: "IBM Plex Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .weather-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(120deg, rgba(10, 12, 16, 0.75), rgba(74, 93, 117, 0.25)),
+          url("/assets/backgrounds/bg-rain.webp") center / cover no-repeat;
+      }
+
+      .weather-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          105deg,
+          rgba(10, 12, 16, 0.6) 0%,
+          rgba(10, 12, 16, 0.15) 50%,
+          transparent 100%
+        );
+      }
+
+      .design-chrome {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 0.55rem 1rem;
+        font-size: 0.72rem;
+        color: var(--muted);
+        background: rgba(10, 12, 16, 0.94);
+        border-bottom: 1px solid var(--glass-border);
+        backdrop-filter: blur(12px);
+      }
+
+      .design-chrome strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .design-tabs {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .design-tabs button {
+        appearance: none;
+        padding: 0.35rem 0.75rem;
+        font: inherit;
+        font-size: 0.72rem;
+        color: var(--muted);
+        background: var(--pill-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .design-tabs button.is-active {
+        color: var(--text);
+        border-color: rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        padding: 4.5rem 1.25rem 2.5rem;
+        max-width: 72rem;
+        margin: 0 auto;
+      }
+
+      .design-intro {
+        margin-bottom: 2rem;
+      }
+
+      .design-intro h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.35rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      .design-intro p {
+        margin: 0;
+        max-width: 42rem;
+        font-size: 0.86rem;
+        color: var(--muted);
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .frame {
+        position: relative;
+      }
+
+      .frame-label {
+        margin: 0 0 0.65rem;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .frame-label span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.78rem;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--text);
+        font-weight: 400;
+      }
+
+      /* —— 顶栏模拟 —— */
+      .mock-header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding: 0.65rem 0.85rem;
+        margin-bottom: 0.75rem;
+        border-radius: 0.65rem;
+        border: 1px dashed rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .header-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2rem;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.72rem;
+        color: var(--text);
+        background: var(--pill-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .header-pill--ghost {
+        color: var(--muted);
+      }
+
+      .header-pill.is-open {
+        border-color: rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* —— 弹窗 —— */
+      .popover {
+        width: 100%;
+        max-width: 19rem;
+        margin-left: auto;
+        padding: 0.85rem;
+        border-radius: 0.85rem;
+        border: 1px solid var(--glass-border);
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 14px 44px rgba(0, 0, 0, 0.48);
+      }
+
+      .popover__mode {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.3rem;
+        padding: 0.22rem;
+        margin-bottom: 0.7rem;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        border: 1px solid var(--glass-border);
+      }
+
+      .popover__mode-btn {
+        min-height: 1.85rem;
+        padding: 0.35rem;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-align: center;
+        border-radius: 999px;
+      }
+
+      .popover__mode-btn.is-active {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+
+      .popover__block {
+        margin-bottom: 0.7rem;
+      }
+
+      .popover__label {
+        margin: 0 0 0.35rem;
+        font-size: 0.66rem;
+        font-weight: 500;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+
+      .popover__current {
+        margin: 0 0 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      .popover__current.is-empty {
+        color: var(--muted);
+      }
+
+      .popover__field {
+        display: flex;
+        gap: 0.35rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .popover__input {
+        flex: 1;
+        min-height: 2rem;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.76rem;
+        color: var(--text);
+        background: var(--pill-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+      }
+
+      .popover__input::placeholder {
+        color: rgba(255, 255, 255, 0.38);
+      }
+
+      .popover__field-btn,
+      .popover__chip {
+        min-height: 2rem;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--text);
+        background: var(--pill-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .popover__field-btn {
+        flex-shrink: 0;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+
+      .popover__results {
+        margin: 0 0 0.4rem;
+        padding: 0.2rem;
+        list-style: none;
+        border-radius: 0.55rem;
+        border: 1px solid var(--glass-border);
+        background: rgba(8, 10, 14, 0.92);
+      }
+
+      .popover__results li {
+        padding: 0.45rem 0.55rem;
+        font-size: 0.74rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .popover__results li:first-child {
+        border-top: none;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .popover__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .popover__row--4 .popover__chip {
+        flex: 1 1 calc(25% - 0.3rem);
+        min-width: 2.5rem;
+        text-align: center;
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+      }
+
+      .popover__chip.is-active {
+        border-color: rgba(255, 255, 255, 0.32);
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .popover__chip--grow {
+        flex: 1;
+        min-width: 6rem;
+      }
+
+      .popover__chip--danger {
+        color: #fca5a5;
+        border-color: rgba(248, 113, 113, 0.35);
+      }
+
+      .popover__status {
+        margin: 0 0 0.65rem;
+        padding: 0.55rem 0.65rem;
+        border-radius: 0.55rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.22);
+        font-size: 0.76rem;
+      }
+
+      .popover__status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .popover__status-row + .popover__status-row {
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .popover__status-row dt {
+        color: var(--muted);
+      }
+
+      .popover__status-row dd {
+        margin: 0;
+        text-align: right;
+      }
+
+      .popover__hint {
+        margin: 0;
+        font-size: 0.76rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .popover__meta {
+        margin: 0.4rem 0 0;
+        font-size: 0.7rem;
+        color: rgba(200, 210, 235, 0.75);
+      }
+
+      .popover__error {
+        margin: 0.35rem 0 0;
+        font-size: 0.72rem;
+        color: #fca5a5;
+      }
+
+      .anno {
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.72rem;
+        color: var(--muted);
+        border-left: 2px solid rgba(74, 93, 117, 0.8);
+        background: rgba(74, 93, 117, 0.12);
+        border-radius: 0 0.35rem 0.35rem 0;
+      }
+
+      .anno strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .board-panel {
+        display: none;
+      }
+
+      .board-panel.is-visible {
+        display: block;
+      }
+
+      @media (max-width: 640px) {
+        .board {
+          grid-template-columns: 1fr;
+        }
+
+        .popover {
+          margin-left: 0;
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="weather-stage" aria-hidden="true">
+      <div class="weather-scrim"></div>
+    </div>
+
+    <header class="design-chrome">
+      <div>
+        <strong>天气设置 UI 设计稿</strong>
+        · 与顶栏 header-pill 同系玻璃胶囊 · 无默认城市
+      </div>
+      <div class="design-tabs" role="tablist">
+        <button type="button" class="is-active" data-panel="all">全部画板</button>
+        <button type="button" data-panel="live">实时模式</button>
+        <button type="button" data-panel="custom">自定义模式</button>
+        <button type="button" data-panel="empty">未设位置</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="design-intro">
+        <h1>天气 Popover · 顶栏徽章</h1>
+        <p>
+          打开方式：点击顶栏「雨 · 实时 / 自定义」胶囊。位置支持城市搜索与浏览器定位，不写入默认坐标。
+          背景预设仅保留「5K全幅」「柔和」；自定义图单独区块上传。
+        </p>
+      </div>
+
+      <div class="board">
+        <!-- 实时模式 -->
+        <article class="frame board-panel is-visible" data-panel="live">
+          <p class="frame-label">
+            A · 实时模式
+            <span>背景随所选位置天气自动切换</span>
+          </p>
+          <div class="mock-header">
+            <span class="header-pill">管理</span>
+            <span class="header-pill header-pill is-open">雨 · 实时</span>
+            <span class="header-pill header-pill--ghost">退出</span>
+          </div>
+          <div class="popover">
+            <div class="popover__mode">
+              <div class="popover__mode-btn is-active">实时</div>
+              <div class="popover__mode-btn">自定义</div>
+            </div>
+
+            <section class="popover__block">
+              <p class="popover__label">位置</p>
+              <p class="popover__current">上海 · CN</p>
+              <div class="popover__field">
+                <input class="popover__input" type="search" placeholder="搜索城市，如 北京、Tokyo" readonly />
+                <span class="popover__field-btn">搜索</span>
+              </div>
+              <div class="popover__row">
+                <span class="popover__chip">当前位置</span>
+                <span class="popover__chip">刷新天气</span>
+              </div>
+            </section>
+
+            <dl class="popover__status">
+              <div class="popover__status-row">
+                <dt>实时</dt>
+                <dd>雨 · 18°C</dd>
+              </div>
+              <div class="popover__status-row">
+                <dt>背景</dt>
+                <dd>雨 · 实时</dd>
+              </div>
+            </dl>
+
+            <p class="popover__hint">
+              背景随所选位置的天气自动切换；选「自定义」可固定天气与背景图。
+            </p>
+          </div>
+          <p class="anno"><strong>交互：</strong>切换「自定义」展开天气类型 / 预设 / 上传区；「刷新天气」仅在有坐标时可用。</p>
+        </article>
+
+        <!-- 自定义模式 -->
+        <article class="frame board-panel is-visible" data-panel="custom">
+          <p class="frame-label">
+            B · 自定义模式
+            <span>固定天气 + 预设或上传背景</span>
+          </p>
+          <div class="mock-header">
+            <span class="header-pill">11322</span>
+            <span class="header-pill is-open">雨 · 自定义</span>
+            <span class="header-pill">站点 ↗</span>
+            <span class="header-pill header-pill--ghost">退出</span>
+          </div>
+          <div class="popover">
+            <div class="popover__mode">
+              <div class="popover__mode-btn">实时</div>
+              <div class="popover__mode-btn is-active">自定义</div>
+            </div>
+
+            <section class="popover__block">
+              <p class="popover__label">位置</p>
+              <p class="popover__current">杭州 · Zhejiang · CN</p>
+              <div class="popover__field">
+                <input class="popover__input" type="search" value="杭州" readonly />
+                <span class="popover__field-btn">搜索</span>
+              </div>
+              <ul class="popover__results">
+                <li>杭州 · Zhejiang · CN</li>
+                <li>杭州市 · 浙江 · CN</li>
+              </ul>
+              <div class="popover__row">
+                <span class="popover__chip">当前位置</span>
+              </div>
+            </section>
+
+            <dl class="popover__status">
+              <div class="popover__status-row">
+                <dt>实时</dt>
+                <dd>晴 · 27°C</dd>
+              </div>
+              <div class="popover__status-row">
+                <dt>背景</dt>
+                <dd>雨 · 自定义</dd>
+              </div>
+            </dl>
+
+            <section class="popover__block">
+              <p class="popover__label">天气类型</p>
+              <div class="popover__row popover__row--4">
+                <span class="popover__chip is-active">雨</span>
+                <span class="popover__chip">雪</span>
+                <span class="popover__chip">晴</span>
+                <span class="popover__chip">雾</span>
+              </div>
+            </section>
+
+            <section class="popover__block">
+              <p class="popover__label">背景预设</p>
+              <div class="popover__row">
+                <span class="popover__chip is-active">5K全幅</span>
+                <span class="popover__chip">柔和</span>
+              </div>
+            </section>
+
+            <section class="popover__block">
+              <p class="popover__label">自定义背景</p>
+              <div class="popover__row">
+                <span class="popover__chip popover__chip--grow">上传图片</span>
+                <span class="popover__chip popover__chip--danger">移除</span>
+              </div>
+              <p class="popover__meta">5000×2084</p>
+            </section>
+          </div>
+          <p class="anno"><strong>布局：</strong>预设与上传分离，避免重复「上传」入口；胶囊 chip 与顶栏 pill 同圆角 999px。</p>
+        </article>
+
+        <!-- 未设位置 -->
+        <article class="frame board-panel is-visible" data-panel="empty">
+          <p class="frame-label">
+            C · 未设置位置
+            <span>拒绝定位且无历史记录时</span>
+          </p>
+          <div class="mock-header">
+            <span class="header-pill">登录</span>
+            <span class="header-pill is-open">雾 · 实时</span>
+          </div>
+          <div class="popover">
+            <div class="popover__mode">
+              <div class="popover__mode-btn is-active">实时</div>
+              <div class="popover__mode-btn">自定义</div>
+            </div>
+
+            <section class="popover__block">
+              <p class="popover__label">位置</p>
+              <p class="popover__current is-empty">未设置</p>
+              <div class="popover__field">
+                <input class="popover__input" type="search" placeholder="搜索城市，如 北京、Tokyo" readonly />
+                <span class="popover__field-btn">搜索</span>
+              </div>
+              <div class="popover__row">
+                <span class="popover__chip">当前位置</span>
+              </div>
+              <p class="popover__error">已拒绝定位权限，请手动搜索城市</p>
+            </section>
+
+            <dl class="popover__status">
+              <div class="popover__status-row">
+                <dt>实时</dt>
+                <dd>请先设置位置</dd>
+              </div>
+              <div class="popover__status-row">
+                <dt>背景</dt>
+                <dd>雾 · 实时</dd>
+              </div>
+            </dl>
+
+            <p class="popover__hint">
+              背景随所选位置的天气自动切换；选「自定义」可固定天气与背景图。
+            </p>
+          </div>
+          <p class="anno"><strong>规则：</strong>不使用上海等默认坐标；实时天气请求仅在 lat/lon 有效后发起。</p>
+        </article>
+      </div>
+    </main>
+
+    <script>
+      const tabs = document.querySelectorAll(".design-tabs button");
+      const panels = document.querySelectorAll(".board-panel");
+
+      function showPanel(id) {
+        panels.forEach((p) => {
+          const match = id === "all" || p.dataset.panel === id;
+          p.classList.toggle("is-visible", match);
+        });
+        tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.panel === id));
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => showPanel(btn.dataset.panel));
+      });
+    </script>
+  </body>
+</html>

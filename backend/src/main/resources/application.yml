@@ -1,0 +1,77 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    # 默认约 2MB，超过会断连并表现为前端「无法连接 API」
+    max-http-form-post-size: 32MB
+    max-swallow-size: -1
+    connection-timeout: 300000
+
+spring:
+  application:
+    name: personal-site-api
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  datasource:
+    url: jdbc:mysql://localhost:3306/personal_site?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai
+    username: site
+    password: site
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 32MB
+      file-size-threshold: 0
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+app:
+  cors:
+    # 访客端 5173；管理端可另开端口（如 5174）
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
+  auth:
+    # 生产请保持 false；本地 dev 配置已开启注册
+    registration-enabled: true
+    password-min-length: 8
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-use-at-least-32-characters-long}
+    expiration-minutes: 480
+  upload:
+    # 相对路径基于 JVM 启动目录（建议在 backend 目录启动）
+    dir: uploads
+  site:
+    name: 你的名字
+    tagline: 构建工具 · 记录思考 · 发布作品
+    email: hello@example.com
+    available: true
+    social:
+      - label: GitHub
+        href: https://github.com
+      - label: X
+        href: https://x.com
+  admin:
+    username: admin
+    password: admin123
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

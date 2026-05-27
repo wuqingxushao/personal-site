@@ -1,12 +1,22 @@
 <script setup>
-import { computed } from "vue";
-import { projects } from "@/data/mock";
+import { ref, onMounted } from "vue";
+import { fetchLab } from "@/api/public";
 
-const labItems = computed(() => projects.filter((p) => p.type === "lab"));
+const labItems = ref([]);
+const loadError = ref("");
 
 function formatViews(n) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
+
+onMounted(async () => {
+  try {
+    const res = await fetchLab();
+    labItems.value = res.data ?? [];
+  } catch (e) {
+    loadError.value = e?.message ?? "加载失败";
+  }
+});
 </script>
 
 <template>
@@ -14,6 +24,7 @@ function formatViews(n) {
     <div class="container">
       <h1 class="page-title">实验室</h1>
       <p class="page-lead">实验性小工具、开源尝试与未完成但有趣的方向。</p>
+      <p v-if="loadError" style="color: #fca5a5">{{ loadError }}</p>
       <div class="card-grid card-grid--lab">
         <article v-for="item in labItems" :key="item.slug" class="project-card">
           <div class="project-card__cover project-card__cover--lab" />
@@ -31,7 +42,12 @@ function formatViews(n) {
               <a v-if="item.links.demo" :href="item.links.demo" target="_blank" rel="noopener">
                 Demo ↗
               </a>
-              <a v-if="item.links.github" :href="item.links.github" target="_blank" rel="noopener">
+              <a
+                v-if="item.links.github"
+                :href="item.links.github"
+                target="_blank"
+                rel="noopener"
+              >
                 GitHub ↗
               </a>
             </div>

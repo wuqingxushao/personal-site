@@ -1,0 +1,25 @@
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Archives / local artifacts
+*.zip
+backend-starter.zip
+
+# Logs & test output
+*.log
+frontend/test-results/
+frontend/playwright-report/
+
+# Env secrets (keep .env.example if added later)
+.env
+.env.local
+.env.*.local
+
+# Java / Node (also covered in subprojects)
+node_modules/
+backend/target/
+backend/uploads/
